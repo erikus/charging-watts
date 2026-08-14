@@ -1,6 +1,7 @@
 package dubrowgn.wattz
 
 import android.Manifest.permission
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.BroadcastReceiver
@@ -11,6 +12,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
 
@@ -24,13 +26,17 @@ const val noteId = 1
 class MainActivity : Activity() {
     private val batteryReceiver = BatteryDataReceiver()
 
+    private lateinit var boltIcon: ImageView
     private lateinit var chargeLevel: TextView
     private lateinit var chargingSince: TextView
     private lateinit var current: TextView
     private lateinit var energy: TextView
     private lateinit var levelBar: ProgressBar
+    private lateinit var plugIcon: ImageView
     private lateinit var power: TextView
+    private lateinit var rowTemperature: View
     private lateinit var status: TextView
+    private lateinit var statusRow: View
     private lateinit var temperature: TextView
     private lateinit var timeToFullCharge: TextView
     private lateinit var voltage: TextView
@@ -80,16 +86,36 @@ class MainActivity : Activity() {
             energy.text = intent.getStringExtra("energy") ?: ind
             levelBar.progress = intent.getIntExtra("levelPct", 0)
             power.text = intent.getStringExtra("power") ?: ind
-            status.text = intent.getStringExtra("charging") ?: ind
-            status.setTextColor(getColor(
-                if (intent.getBooleanExtra("isCharging", false))
-                    R.color.primary
-                else
-                    R.color.muted
-            ))
             temperature.text = intent.getStringExtra("temperature") ?: ind
             timeToFullCharge.text = intent.getStringExtra("timeToFullCharge") ?: ind
             voltage.text = intent.getStringExtra("voltage") ?: ind
+
+            // charging state: icons while charging, text otherwise
+            val statusTxt = intent.getStringExtra("charging") ?: ind
+            val showIcons = intent.getBooleanExtra("isCharging", false)
+                && !intent.getBooleanExtra("isFull", false)
+            val plug = intent.getStringExtra("plugType")
+            boltIcon.visibility = if (showIcons) View.VISIBLE else View.GONE
+            plugIcon.visibility = if (showIcons && plug != null) View.VISIBLE else View.GONE
+            if (plug != null) {
+                plugIcon.setImageResource(when (plug) {
+                    "Dock" -> R.drawable.ico_dock
+                    "Usb" -> R.drawable.ico_usb
+                    "Wireless" -> R.drawable.ico_wireless
+                    else -> R.drawable.ico_ac
+                })
+            }
+            status.visibility = if (showIcons) View.GONE else View.VISIBLE
+            status.text = statusTxt
+            statusRow.contentDescription = statusTxt
+
+            val tempC = intent.getDoubleExtra("tempC", Double.NaN)
+            temperature.setTextColor(getColor(when {
+                tempC.isNaN() -> R.color.foreground_strong
+                tempC >= 40.0 -> R.color.temp_hot
+                tempC >= 35.0 -> R.color.temp_warm
+                else -> R.color.foreground_strong
+            }))
         }
     }
 
@@ -105,19 +131,33 @@ class MainActivity : Activity() {
         return false
     }
 
+    @SuppressLint("ApplySharedPref")
     private fun initUi() {
         setContentView(R.layout.activity_main)
 
+        boltIcon = findViewById(R.id.boltIcon)
         chargeLevel = findViewById(R.id.chargeLevel)
         chargingSince = findViewById(R.id.chargingSince)
         current = findViewById(R.id.current)
         energy = findViewById(R.id.energy)
         levelBar = findViewById(R.id.levelBar)
+        plugIcon = findViewById(R.id.plugIcon)
         power = findViewById(R.id.power)
+        rowTemperature = findViewById(R.id.rowTemperature)
         status = findViewById(R.id.status)
+        statusRow = findViewById(R.id.statusRow)
         temperature = findViewById(R.id.temperature)
         timeToFullCharge = findViewById(R.id.timeToFullCharge)
         voltage = findViewById(R.id.voltage)
+
+        rowTemperature.setOnClickListener {
+            val settings = getSharedPreferences(settingsName, MODE_PRIVATE)
+            settings
+                .edit()
+                .putBoolean("tempFahrenheit", !settings.getBoolean("tempFahrenheit", false))
+                .commit()
+            sendBroadcast(Intent().setPackage(packageName).setAction(settingsUpdateInd))
+        }
     }
 
 

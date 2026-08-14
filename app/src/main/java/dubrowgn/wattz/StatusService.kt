@@ -26,6 +26,7 @@ class StatusService : Service() {
     private var pluggedInAt: ZonedDateTime? = null
     private lateinit var snapshot: BatterySnapshot
     private val task = PeriodicTask({ update() }, intervalMs)
+    private var tempFahrenheit = false
 
     private fun debug(msg: String) {
         Log.d(this::class.java.name, msg)
@@ -65,6 +66,7 @@ class StatusService : Service() {
         battery.detectedInvert = settings
             .getBoolean("detectedInvert", settings.getBoolean("invertCurrent", false))
         indicatorUnits = settings.getString("indicatorUnits", null);
+        tempFahrenheit = settings.getBoolean("tempFahrenheit", false)
     }
 
     private fun init() {
@@ -202,8 +204,15 @@ class StatusService : Service() {
             0.0 -> getString(R.string.fullyCharged)
             else -> {
                 val eta = ZonedDateTime.now().plusSeconds(seconds.toLong())
-                "${fmtDuration(seconds)} · ${eta.format(timeFmt)}"
+                "${eta.format(timeFmt)} · ${fmtDuration(seconds)}"
             }
+        }
+
+        val temperature = when (val c = snapshot.celsius) {
+            null -> indeterminate
+            else ->
+                if (tempFahrenheit) fmtUnit(c * 1.8 + 32.0, "°F")
+                else fmtUnit(c, "°C")
         }
 
         val energy = when {
@@ -218,6 +227,8 @@ class StatusService : Service() {
             .setAction(batteryDataResp)
             .putExtra("charging", status)
             .putExtra("isCharging", snapshot.charging)
+            .putExtra("isFull", snapshot.secondsUntilCharged == 0.0)
+            .putExtra("plugType", snapshot.plugType?.name)
             .putExtra("chargeLevel", snapshot.levelPercent?.let { "${fmt(it)}%" } ?: indeterminate)
             .putExtra("levelPct", snapshot.levelPercent?.roundToInt() ?: 0)
             .putExtra("chargingSince", chargingSince)
@@ -225,7 +236,8 @@ class StatusService : Service() {
             .putExtra("energy", energy)
             .putExtra("power", snapshot.watts?.let { "${fmt(it.absoluteValue)} W" } ?: indeterminate)
             .putExtra("powerDetail", fmtUnit(snapshot.watts, "W"))
-            .putExtra("temperature", fmtUnit(snapshot.celsius, "°C"))
+            .putExtra("temperature", temperature)
+            .putExtra("tempC", snapshot.celsius ?: Double.NaN)
             .putExtra("timeToFullCharge", timeToFull)
             .putExtra("voltage", fmtUnit(snapshot.volts, "V"))
             .putExtra("autoDetect", battery.autoDetect)
@@ -252,14 +264,16 @@ class StatusService : Service() {
         val txtValue = fmt( when (indicatorUnits) {
             "A" -> snapshot.amps
             "Ah" -> snapshot.energyAmpHours
-            "C" -> snapshot.celsius
+            "C" ->
+                if (tempFahrenheit) snapshot.celsius?.let { it * 1.8 + 32.0 }
+                else snapshot.celsius
             "V" -> snapshot.volts
             "Wh" -> snapshot.energyWattHours
             "%" -> snapshot.levelPercent
             else -> snapshot.watts
         })
         val txtUnits = when (indicatorUnits) {
-            "C" -> "°C"
+            "C" -> if (tempFahrenheit) "°F" else "°C"
             else -> indicatorUnits ?: "W"
         }
 

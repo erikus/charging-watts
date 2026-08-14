@@ -5,11 +5,17 @@
     <color name="foreground_strong">#000000</color>
     <color name="muted">#5f6b7a</color>
     <color name="track">#dde3ea</color>
+    <color name="temp_warm">#b45309</color>
+    <color name="temp_hot">#dc2626</color>
     <style name="Theme.Wattz" parent="android:Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:statusBarColor">@color/primary_variant</item>
         <item name="android:textSize">@dimen/text_size</item>
         <item name="android:colorAccent">@color/primary</item>
         <item name="android:textColor">@color/foreground</item>
         <item name="android:windowBackground">@color/background</item>
+    </style>
+    <style name="Theme.Wattz.Main">
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
     </style>
 </resources>

@@ -21,7 +21,7 @@ Detailed battery metrics include:
 * Current (amps)
 * Voltage (volts)
 * Energy Level (watt-hours and amp-hours)
-* Temperature (celsius)
+* Temperature (celsius or fahrenheit, tap to toggle)
 * Charge Level (percent)
 * Is Charging (yes/no)
 * Charging Since (start time and duration)

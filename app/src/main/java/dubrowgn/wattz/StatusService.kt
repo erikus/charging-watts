@@ -9,14 +9,17 @@ import android.graphics.*
 import android.graphics.drawable.Icon
 import android.os.IBinder
 import android.util.Log
-import java.time.LocalDateTime
+import java.time.Duration
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import kotlin.math.absoluteValue
+import kotlin.math.roundToInt
 
 
 class StatusService : Service() {
     private lateinit var battery: Battery
-    private val dateFmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+    private val timeFmt = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT)
     private var indicatorUnits: String? = null
     private lateinit var noteBuilder: Notification.Builder
     private lateinit var noteMgr: NotificationManager
@@ -52,13 +55,27 @@ class StatusService : Service() {
 
     private fun loadSettings() {
         val settings = getSharedPreferences(settingsName, MODE_MULTI_PROCESS)
+        battery.autoDetect = settings.getBoolean("autoDetect", true)
         battery.currentScalar = settings.getFloat("currentScalar", 1f).toDouble()
         battery.invertCurrent = settings.getBoolean("invertCurrent", false)
+        // seed auto-detection with any previously detected or manually chosen values
+        battery.detectedScalar = settings
+            .getFloat("detectedScalar", settings.getFloat("currentScalar", 1f))
+            .toDouble()
+        battery.detectedInvert = settings
+            .getBoolean("detectedInvert", settings.getBoolean("invertCurrent", false))
         indicatorUnits = settings.getString("indicatorUnits", null);
     }
 
     private fun init() {
         battery = Battery(applicationContext)
+        battery.onDetectionChanged = { scalar, invert ->
+            getSharedPreferences(settingsName, MODE_MULTI_PROCESS)
+                .edit()
+                .putFloat("detectedScalar", scalar.toFloat())
+                .putBoolean("detectedInvert", invert)
+                .apply()
+        }
         snapshot = battery.snapshot()
 
         noteMgr = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -150,45 +167,70 @@ class StatusService : Service() {
         return Icon.createWithBitmap(bitmap)
     }
 
+    private fun plugName(plug: PlugType): String {
+        return getString(when (plug) {
+            PlugType.Ac -> R.string.plugAc
+            PlugType.Dock -> R.string.plugDock
+            PlugType.Unknown -> R.string.plugUnknown
+            PlugType.Usb -> R.string.plugUsb
+            PlugType.Wireless -> R.string.plugWireless
+        })
+    }
+
     private fun updateData() {
-        val plugType = snapshot.plugType?.name?.lowercase()
         val indeterminate = getString(R.string.indeterminate)
-        val fullyCharged = getString(R.string.fullyCharged)
-        val no = getString(R.string.no)
-        val yes = getString(R.string.yes)
+
+        val status = when {
+            snapshot.secondsUntilCharged == 0.0 -> getString(R.string.fullyCharged)
+            !snapshot.charging -> getString(R.string.notCharging)
+            else -> when (val plug = snapshot.plugType) {
+                null -> getString(R.string.charging)
+                else -> getString(R.string.chargingVia, plugName(plug))
+            }
+        }
+
+        val chargingSince = when (val at = pluggedInAt) {
+            null -> indeterminate
+            else -> {
+                val elapsed = Duration.between(at, ZonedDateTime.now()).seconds.toDouble()
+                "${at.format(timeFmt)} · ${fmtDuration(elapsed)}"
+            }
+        }
+
+        val timeToFull = when (val seconds = snapshot.secondsUntilCharged) {
+            null -> indeterminate
+            0.0 -> getString(R.string.fullyCharged)
+            else -> {
+                val eta = ZonedDateTime.now().plusSeconds(seconds.toLong())
+                "${fmtDuration(seconds)} · ${eta.format(timeFmt)}"
+            }
+        }
+
+        val energy = when {
+            snapshot.energyAmpHours == null -> indeterminate
+            snapshot.energyWattHours == null -> fmtMilliAmpHours(snapshot.energyAmpHours)
+            else ->
+                "${fmt(snapshot.energyWattHours)} Wh (${fmtMilliAmpHours(snapshot.energyAmpHours)})"
+        }
 
         val intent = Intent()
             .setPackage(packageName)
             .setAction(batteryDataResp)
-            .putExtra("charging",
-                when (snapshot.charging) {
-                    true -> if (plugType == null) yes else "$yes ($plugType)"
-                    false -> no
-                }
-            )
-            .putExtra("chargeLevel", fmt(snapshot.levelPercent) + "%")
-            .putExtra("chargingSince",
-                when (val pluggedInAt = pluggedInAt) {
-                    null -> indeterminate
-                    else -> LocalDateTime
-                        .ofInstant(pluggedInAt.toInstant(), pluggedInAt.zone)
-                        .format(dateFmt)
-                }
-            )
-            .putExtra("current", fmt(snapshot.amps) + "A")
-            .putExtra("energy",
-                "${fmt(snapshot.energyWattHours)}Wh (${fmt(snapshot.energyAmpHours)}Ah)"
-            )
-            .putExtra("power", fmt(snapshot.watts) + "W")
-            .putExtra("temperature", fmt(snapshot.celsius) + "°C")
-            .putExtra("timeToFullCharge",
-                when (val seconds = snapshot.secondsUntilCharged) {
-                    null -> indeterminate
-                    0.0 -> fullyCharged
-                    else -> fmtSeconds(seconds)
-                }
-            )
-            .putExtra("voltage", fmt(snapshot.volts) + "V")
+            .putExtra("charging", status)
+            .putExtra("isCharging", snapshot.charging)
+            .putExtra("chargeLevel", snapshot.levelPercent?.let { "${fmt(it)}%" } ?: indeterminate)
+            .putExtra("levelPct", snapshot.levelPercent?.roundToInt() ?: 0)
+            .putExtra("chargingSince", chargingSince)
+            .putExtra("current", fmtAmps(snapshot.amps))
+            .putExtra("energy", energy)
+            .putExtra("power", snapshot.watts?.let { "${fmt(it.absoluteValue)} W" } ?: indeterminate)
+            .putExtra("powerDetail", fmtUnit(snapshot.watts, "W"))
+            .putExtra("temperature", fmtUnit(snapshot.celsius, "°C"))
+            .putExtra("timeToFullCharge", timeToFull)
+            .putExtra("voltage", fmtUnit(snapshot.volts, "V"))
+            .putExtra("autoDetect", battery.autoDetect)
+            .putExtra("detectedScalar", battery.detectedScalar)
+            .putExtra("detectedInvert", battery.detectedInvert)
 
         applicationContext.sendBroadcast(intent)
     }
@@ -228,8 +270,8 @@ class StatusService : Service() {
         noteBuilder.setContentText(
             when(val seconds = snapshot.secondsUntilCharged) {
                 null -> ""
-                0.0 -> "fully charged"
-                else -> "${fmtSeconds(seconds)} until full charge"
+                0.0 -> getString(R.string.fullyCharged)
+                else -> "${fmtDuration(seconds)} until full charge"
             }
         )
 

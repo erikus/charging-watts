@@ -177,11 +177,53 @@
 
         <TextView
             style="@style/Label"
+            android:id="@+id/lblAutoDetect"
+            android:text="@string/autoDetect"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/workaroundsDesc" />
+
+        <TextView
+            android:id="@+id/autoDetectDesc"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/text_size"
+            android:layout_marginVertical="@dimen/text_size_over_2"
+            android:text="@string/autoDetectDesc"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toLeftOf="@+id/autoDetect"
+            app:layout_constraintTop_toBottomOf="@+id/lblAutoDetect" />
+
+        <Switch
+            android:id="@+id/autoDetect"
+            android:layout_width="wrap_content"
+            android:layout_height="0dp"
+            android:layout_marginHorizontal="@dimen/text_size"
+            app:layout_constraintLeft_toRightOf="@+id/autoDetectDesc"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/autoDetectDesc"
+            app:layout_constraintBottom_toBottomOf="@+id/autoDetectDesc"
+            tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+        <TextView
+            android:id="@+id/detectionFindings"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/text_size"
+            android:layout_marginVertical="@dimen/text_size_over_2"
+            android:text="@string/indeterminate"
+            android:textStyle="italic"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/autoDetectDesc" />
+
+        <TextView
+            style="@style/Label"
             android:id="@+id/lblPower"
             android:text="@string/power"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toLeftOf="@+id/lblCharging"
-            app:layout_constraintTop_toBottomOf="@+id/workaroundsDesc" />
+            app:layout_constraintTop_toBottomOf="@+id/detectionFindings" />
 
         <TextView
             android:id="@+id/power"
@@ -199,7 +241,7 @@
             android:text="@string/charging"
             app:layout_constraintLeft_toRightOf="@+id/lblPower"
             app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/workaroundsDesc" />
+            app:layout_constraintTop_toBottomOf="@+id/detectionFindings" />
 
         <TextView
             android:id="@+id/charging"

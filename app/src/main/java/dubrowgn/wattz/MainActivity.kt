@@ -11,6 +11,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.ProgressBar
 import android.widget.TextView
 
 const val namespace = "dubrowgn.wattz"
@@ -24,11 +25,12 @@ class MainActivity : Activity() {
     private val batteryReceiver = BatteryDataReceiver()
 
     private lateinit var chargeLevel: TextView
-    private lateinit var charging: TextView
     private lateinit var chargingSince: TextView
     private lateinit var current: TextView
     private lateinit var energy: TextView
+    private lateinit var levelBar: ProgressBar
     private lateinit var power: TextView
+    private lateinit var status: TextView
     private lateinit var temperature: TextView
     private lateinit var timeToFullCharge: TextView
     private lateinit var voltage: TextView
@@ -73,11 +75,18 @@ class MainActivity : Activity() {
             val ind = getString(R.string.indeterminate)
 
             chargeLevel.text = intent.getStringExtra("chargeLevel") ?: ind
-            charging.text = intent.getStringExtra("charging") ?: ind
             chargingSince.text = intent.getStringExtra("chargingSince") ?: ind
             current.text = intent.getStringExtra("current") ?: ind
             energy.text = intent.getStringExtra("energy") ?: ind
+            levelBar.progress = intent.getIntExtra("levelPct", 0)
             power.text = intent.getStringExtra("power") ?: ind
+            status.text = intent.getStringExtra("charging") ?: ind
+            status.setTextColor(getColor(
+                if (intent.getBooleanExtra("isCharging", false))
+                    R.color.primary
+                else
+                    R.color.muted
+            ))
             temperature.text = intent.getStringExtra("temperature") ?: ind
             timeToFullCharge.text = intent.getStringExtra("timeToFullCharge") ?: ind
             voltage.text = intent.getStringExtra("voltage") ?: ind
@@ -100,11 +109,12 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         chargeLevel = findViewById(R.id.chargeLevel)
-        charging = findViewById(R.id.charging)
         chargingSince = findViewById(R.id.chargingSince)
         current = findViewById(R.id.current)
         energy = findViewById(R.id.energy)
+        levelBar = findViewById(R.id.levelBar)
         power = findViewById(R.id.power)
+        status = findViewById(R.id.status)
         temperature = findViewById(R.id.temperature)
         timeToFullCharge = findViewById(R.id.timeToFullCharge)
         voltage = findViewById(R.id.voltage)

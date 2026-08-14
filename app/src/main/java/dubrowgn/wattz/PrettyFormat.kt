@@ -1,6 +1,7 @@
 package dubrowgn.wattz
 
 import kotlin.math.absoluteValue
+import kotlin.math.roundToLong
 
 fun fmt(v: Double?): String {
     if (v == null)
@@ -12,20 +13,39 @@ fun fmt(v: Double?): String {
     return "%.1f".format(v)
 }
 
-fun fmtSeconds(seconds: Double?): String {
+fun fmtUnit(v: Double?, unit: String): String {
+    if (v == null)
+        return "–"
+
+    return "${fmt(v)} $unit"
+}
+
+fun fmtAmps(amps: Double?): String {
+    if (amps == null)
+        return "–"
+
+    if (amps.absoluteValue < 1.0)
+        return "%,d mA".format((amps * 1_000.0).roundToLong())
+
+    return "${fmt(amps)} A"
+}
+
+fun fmtMilliAmpHours(ampHours: Double?): String {
+    if (ampHours == null)
+        return "–"
+
+    return "%,d mAh".format((ampHours * 1_000.0).roundToLong())
+}
+
+fun fmtDuration(seconds: Double?): String {
     if (seconds == null)
-        return ""
+        return "–"
 
-    var secs = seconds.toInt()
-    if (secs < 60)
-        return "${secs}s"
-
-    var mins = secs / 60
-    secs %= 60
+    val mins = (seconds / 60.0).toInt()
+    if (mins < 1)
+        return "<1m"
     if (mins < 60)
-        return "${mins}m ${secs}s"
+        return "${mins}m"
 
-    val hrs = mins / 60
-    mins %= 60
-    return "${hrs}h ${mins}m ${secs}s"
+    return "${mins / 60}h ${mins % 60}m"
 }

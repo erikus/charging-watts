@@ -5,8 +5,11 @@
 
     <dimen name="h1_size">32sp</dimen>
     <dimen name="h2_size">20sp</dimen>
+    <dimen name="hero_size">56sp</dimen>
     <dimen name="text_size">16sp</dimen>
     <dimen name="text_size_over_2">8sp</dimen>
+    <dimen name="card_margin">16dp</dimen>
+    <dimen name="card_padding">16dp</dimen>
 
     <style name="Label">
         <item name="android:layout_width">0dp</item>
@@ -14,6 +17,46 @@
         <item name="android:layout_marginHorizontal">@dimen/text_size</item>
         <item name="android:layout_marginTop">@dimen/text_size</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/foreground_strong</item>
+    </style>
+
+    <style name="Card">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginHorizontal">@dimen/card_margin</item>
+        <item name="android:background">@drawable/bg_card</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">@dimen/card_padding</item>
+    </style>
+
+    <style name="CardTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/primary</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.08</item>
+    </style>
+
+    <style name="Row">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">10dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="RowLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/muted</item>
+    </style>
+
+    <style name="RowValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/foreground_strong</item>
     </style>
 </resources>

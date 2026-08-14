@@ -24,8 +24,8 @@ Detailed battery metrics include:
 * Temperature (celsius)
 * Charge Level (percent)
 * Is Charging (yes/no)
-* Charging Since (date/time)
-* Time to Full Charge (duration)
+* Charging Since (start time and duration)
+* Time to Full Charge (duration and estimated finish time)
 
 ## Screenshots
 
@@ -45,7 +45,7 @@ Detailed battery metrics include:
 
 1. Why does my phone always show `0W`?
 
-    Many phones, especially Samsungs, don't follow the BatteryManager spec. Try changing "Power Scalar Workaround" in the settings view.
+    Many phones, especially Samsungs, don't follow the BatteryManager spec. *Wattz* automatically detects and corrects the most common defects (wrong current scale and inverted charging sign). If the automatic detection gets it wrong on your phone, disable "Auto-Detect" in the settings view and use the manual workaround settings instead.
 
 2. Why does my external power meter show different power numbers than *Wattz*?
 

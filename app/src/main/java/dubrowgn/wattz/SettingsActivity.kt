@@ -19,8 +19,11 @@ const val settingsUpdateInd = "$namespace.settings-update-ind"
 class SettingsActivity : Activity() {
     private val batteryReceiver = BatteryDataReceiver()
 
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private lateinit var autoDetect: Switch
     private lateinit var charging: TextView
     private lateinit var currentScalar: RadioGroup
+    private lateinit var detectionFindings: TextView
     private lateinit var indicatorUnits: RadioLayout
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private lateinit var invertCurrent: Switch
@@ -40,12 +43,29 @@ class SettingsActivity : Activity() {
             val ind = getString(R.string.indeterminate)
 
             charging.text = intent.getStringExtra("charging") ?: ind
-            power.text = intent.getStringExtra("power") ?: ind
+            power.text = intent.getStringExtra("powerDetail") ?: ind
+
+            val scalar = intent.getDoubleExtra("detectedScalar", 1.0)
+            val scalarTxt = when {
+                scalar >= 999.0 -> "×1000"
+                scalar <= 0.002 -> "×0.001"
+                else -> "×1"
+            }
+            val invertTxt = getString(
+                if (intent.getBooleanExtra("detectedInvert", false))
+                    R.string.yes
+                else
+                    R.string.no
+            )
+            detectionFindings.text =
+                getString(R.string.detectedScale, scalarTxt) + "\n" +
+                getString(R.string.detectedInvert, invertTxt)
         }
     }
 
     private fun loadPrefs() {
         val settings = getSharedPreferences(settingsName, MODE_PRIVATE)
+        autoDetect.isChecked = settings.getBoolean("autoDetect", true)
         currentScalar.check(
             when (settings.getFloat("currentScalar", -1f)) {
                 1000f -> R.id.currentScalar1000
@@ -65,12 +85,21 @@ class SettingsActivity : Activity() {
             }
         )
         invertCurrent.isChecked = settings.getBoolean("invertCurrent", false)
+
+        setManualEnabled(!autoDetect.isChecked)
+    }
+
+    private fun setManualEnabled(enabled: Boolean) {
+        for (i in 0 until currentScalar.childCount)
+            currentScalar.getChildAt(i).isEnabled = enabled
+        invertCurrent.isEnabled = enabled
     }
 
     @SuppressLint("ApplySharedPref")
     private fun onChange() {
         getSharedPreferences(settingsName, MODE_PRIVATE)
             .edit()
+            .putBoolean("autoDetect", autoDetect.isChecked)
             .putBoolean("invertCurrent", invertCurrent.isChecked)
             .putFloat(
                 "currentScalar",
@@ -94,6 +123,8 @@ class SettingsActivity : Activity() {
             )
             .commit()
 
+        setManualEnabled(!autoDetect.isChecked)
+
         sendBroadcast(Intent().setPackage(packageName).setAction(settingsUpdateInd))
     }
 
@@ -104,14 +135,17 @@ class SettingsActivity : Activity() {
 
         setContentView(R.layout.activity_settings)
 
+        autoDetect = findViewById(R.id.autoDetect)
         charging = findViewById(R.id.charging)
         currentScalar = findViewById(R.id.currentScalar)
+        detectionFindings = findViewById(R.id.detectionFindings)
         indicatorUnits = findViewById(R.id.indicatorUnits)
         invertCurrent = findViewById(R.id.invertCurrent)
         power = findViewById(R.id.power)
 
         loadPrefs()
 
+        autoDetect.setOnCheckedChangeListener { _, _ -> onChange() }
         currentScalar.setOnCheckedChangeListener { _, _ -> onChange() }
         indicatorUnits.checkChangedCallback = { _ -> onChange() }
         invertCurrent.setOnCheckedChangeListener { _, _ -> onChange() }

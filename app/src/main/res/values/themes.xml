@@ -1,7 +1,10 @@
 <resources>
-    <color name="background">#ffffff</color>
+    <color name="background">#f2f4f7</color>
+    <color name="surface">#ffffff</color>
     <color name="foreground">#212121</color>
     <color name="foreground_strong">#000000</color>
+    <color name="muted">#5f6b7a</color>
+    <color name="track">#dde3ea</color>
     <style name="Theme.Wattz" parent="android:Theme.DeviceDefault.Light.NoActionBar">
         <item name="android:statusBarColor">@color/primary_variant</item>
         <item name="android:textSize">@dimen/text_size</item>

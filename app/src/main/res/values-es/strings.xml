@@ -4,11 +4,14 @@
     <string name="battery">Batería</string>
     <string name="charging">Cargando</string>
     <string name="chargingSince">Cargando desde</string>
+    <string name="chargingVia">Cargando vía %1$s</string>
     <string name="chargeLevel">Nivel de carga</string>
     <string name="current">Corriente</string>
+    <string name="details">Detalles</string>
     <string name="energy">Energía</string>
     <string name="fullyCharged">Completamente cargado</string>
     <string name="indeterminate">-</string>
+    <string name="notCharging">No está cargando</string>
     <string name="statusBarIndicator">Indicador de barra de estado</string>
     <string name="no">No</string>
     <string name="power">Potencia</string>
@@ -19,11 +22,22 @@
     <string name="units">Unidades</string>
     <string name="yes">Sí</string>
 
+    <!-- plug types -->
+    <string name="plugAc">CA</string>
+    <string name="plugDock">Base</string>
+    <string name="plugUnknown">Desconocida</string>
+    <string name="plugUsb">USB</string>
+    <string name="plugWireless">Inalámbrica</string>
+
     <!-- settings -->
+    <string name="autoDetect">Detección automática</string>
+    <string name="autoDetectDesc">Detecta automáticamente la escala de corriente y el signo de carga correctos para este teléfono. Desactívela para configurar manualmente las soluciones alternativas.</string>
+    <string name="detectedScale">Escala de corriente detectada: %1$s</string>
+    <string name="detectedInvert">Signo de carga invertido detectado: %1$s</string>
     <string name="currentScalar">Escala de potencia alternativa</string>
     <string name="currentScalarDesc">Cuando no esté enchufado, cambie esta unidad de escala hasta que \u0022Potencia\u0022 sea mayor de 0W, pero menor de 10W.</string>
     <string name="invertCurrent">Solución alternativa de carga</string>
-    <string name="invertCurrentDesc">Cuando no esté enchufado, activar si \u0022Cargando\u0022 dice \u0022Sí\u0022.</string>
+    <string name="invertCurrentDesc">Cuando no esté enchufado, active esta opción si \u0022Cargando\u0022 no dice \u0022No está cargando\u0022.</string>
     <string name="workarounds">Soluciones alternativas</string>
-    <string name="workaroundsDesc">Muchos teléfonos no implementan correctamente la interfaz de \u0022Android BatteryManager\u0022 y reportarán métricas de batería incorrectas de forma predeterminada. Si es necesario, use la siguiente configuración para solucionar los defectos de implementación en el teléfono.</string>
+    <string name="workaroundsDesc">Muchos teléfonos no implementan correctamente la interfaz de \u0022Android BatteryManager\u0022 y reportarán métricas de batería incorrectas de forma predeterminada. Wattz detecta y corrige automáticamente los defectos más comunes. Si es necesario, desactive la detección automática y use la siguiente configuración para solucionar manualmente los defectos de implementación en el teléfono.</string>
 </resources>

@@ -4,11 +4,14 @@
     <string name="battery">Battery</string>
     <string name="charging">Charging</string>
     <string name="chargingSince">Charging Since</string>
+    <string name="chargingVia">Charging via %1$s</string>
     <string name="chargeLevel">Charge Level</string>
     <string name="current">Current</string>
+    <string name="details">Details</string>
     <string name="energy">Energy</string>
-    <string name="fullyCharged">fully charged</string>
+    <string name="fullyCharged">Fully charged</string>
     <string name="indeterminate">-</string>
+    <string name="notCharging">Not charging</string>
     <string name="statusBarIndicator">Status Bar Indicator</string>
     <string name="no">no</string>
     <string name="power">Power</string>
@@ -19,11 +22,22 @@
     <string name="units">Units</string>
     <string name="yes">yes</string>
 
+    <!-- plug types -->
+    <string name="plugAc">AC</string>
+    <string name="plugDock">Dock</string>
+    <string name="plugUnknown">Unknown</string>
+    <string name="plugUsb">USB</string>
+    <string name="plugWireless">Wireless</string>
+
     <!-- settings -->
+    <string name="autoDetect">Auto-Detect</string>
+    <string name="autoDetectDesc">Automatically detect the correct current scale and charging sign for this phone. Turn off to configure the workarounds below manually.</string>
+    <string name="detectedScale">Detected current scale: %1$s</string>
+    <string name="detectedInvert">Detected inverted charging sign: %1$s</string>
     <string name="currentScalar">Power Scalar Workaround</string>
     <string name="currentScalarDesc">When not plugged in, change this scalar until \u0022Power\u0022 is greater than 0W, but less than about 10W.</string>
     <string name="invertCurrent">Charging Workaround</string>
-    <string name="invertCurrentDesc">When not plugged in, enable this toggle if \u0022Charging\u0022 says \u0022yes\u0022.</string>
+    <string name="invertCurrentDesc">When not plugged in, enable this toggle if \u0022Charging\u0022 does not say \u0022Not charging\u0022.</string>
     <string name="workarounds">Workarounds</string>
-    <string name="workaroundsDesc">Many phones do not correctly implement the Android BatteryManager interface, and will report incorrect battery metrics by default. If needed, use the following settings to workaround implementation defects on your phone.</string>
+    <string name="workaroundsDesc">Many phones do not correctly implement the Android BatteryManager interface, and will report incorrect battery metrics by default. Wattz automatically detects and corrects the most common defects. If needed, disable auto-detection and use the following settings to workaround implementation defects on your phone manually.</string>
 </resources>

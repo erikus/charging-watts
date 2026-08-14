@@ -1,206 +1,202 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/lblBattery"
-        android:layout_width="0dp"
+    <FrameLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@color/primary"
-        android:gravity="center"
-        android:padding="@dimen/text_size"
-        android:text="@string/battery"
-        android:textColor="@color/text_on_primary"
-        android:textSize="@dimen/h1_size"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        android:background="@color/primary">
 
-    <ImageButton
-        android:id="@+id/btnSettings"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:backgroundTint="@color/primary"
-        android:foregroundTint="@color/text_on_primary"
-        android:contentDescription="@string/settings"
-        android:onClick="onSettings"
-        android:padding="@dimen/text_size"
-        android:src="@drawable/ico_settings"
-        app:layout_constraintBottom_toBottomOf="@+id/lblBattery"
-        app:layout_constraintEnd_toEndOf="@+id/lblBattery"
-        app:layout_constraintTop_toTopOf="@+id/lblBattery" />
+        <TextView
+            android:id="@+id/lblTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:padding="@dimen/text_size"
+            android:text="@string/app_name"
+            android:textColor="@color/text_on_primary"
+            android:textSize="@dimen/h1_size"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/centerLine"
-        android:layout_width="wrap_content"
-        android:layout_height="match_parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent" />
+        <ImageButton
+            android:id="@+id/btnSettings"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end|center_vertical"
+            android:backgroundTint="@color/primary"
+            android:foregroundTint="@color/text_on_primary"
+            android:contentDescription="@string/settings"
+            android:onClick="onSettings"
+            android:padding="@dimen/text_size"
+            android:src="@drawable/ico_settings" />
+    </FrameLayout>
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblPower"
-        android:text="@string/power"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblBattery" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-    <TextView
-        android:id="@+id/power"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblPower" />
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblCurrent"
-        android:text="@string/current"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/power" />
+            <LinearLayout
+                android:id="@+id/hero"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginVertical="@dimen/card_margin"
+                android:gravity="center"
+                android:orientation="vertical"
+                app:layout_constraintBottom_toTopOf="@+id/cardBattery"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="spread">
 
-    <TextView
-        android:id="@+id/current"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblCurrent" />
+                <TextView
+                    android:id="@+id/power"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/indeterminate"
+                    android:textColor="@color/foreground_strong"
+                    android:textSize="@dimen/hero_size"
+                    android:textStyle="bold" />
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblVoltage"
-        android:text="@string/voltage"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/current" />
+                <TextView
+                    android:id="@+id/status"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/indeterminate"
+                    android:textColor="@color/muted" />
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/voltage"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblVoltage" />
+            <LinearLayout
+                style="@style/Card"
+                android:id="@+id/cardBattery"
+                app:layout_constraintBottom_toTopOf="@+id/cardCharging"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/hero">
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblEnergy"
-        android:text="@string/energy"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/voltage" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/battery" />
 
-    <TextView
-        android:id="@+id/energy"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblEnergy" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/chargeLevel" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/chargeLevel"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblTemperature"
-        android:text="@string/temperature"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/energy" />
+                <ProgressBar
+                    android:id="@+id/levelBar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:max="100"
+                    android:progressBackgroundTint="@color/track"
+                    android:progressTint="@color/primary" />
 
-    <TextView
-        android:id="@+id/temperature"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="@+id/centerLine"
-        app:layout_constraintTop_toBottomOf="@+id/lblTemperature" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/temperature" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/temperature"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblChargeLevel"
-        android:text="@string/chargeLevel"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblBattery" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/energy" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/energy"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/chargeLevel"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblChargeLevel" />
+            <LinearLayout
+                style="@style/Card"
+                android:id="@+id/cardCharging"
+                android:layout_marginTop="@dimen/card_margin"
+                app:layout_constraintBottom_toTopOf="@+id/cardDetails"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/cardBattery">
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblCharging"
-        android:text="@string/charging"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/chargeLevel" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/charging" />
 
-    <TextView
-        android:id="@+id/charging"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblCharging" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/chargingSince" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/chargingSince"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblChargingSince"
-        android:text="@string/chargingSince"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/charging" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/timeToFullCharge" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/timeToFullCharge"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
+            </LinearLayout>
 
-    <TextView
-        android:id="@+id/chargingSince"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblChargingSince" />
+            <LinearLayout
+                style="@style/Card"
+                android:id="@+id/cardDetails"
+                android:layout_marginVertical="@dimen/card_margin"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/cardCharging">
 
-    <TextView
-        style="@style/Label"
-        android:id="@+id/lblTimeToFullCharge"
-        android:text="@string/timeToFullCharge"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/chargingSince" />
+                <TextView
+                    style="@style/CardTitle"
+                    android:text="@string/details" />
 
-    <TextView
-        android:id="@+id/timeToFullCharge"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/text_size"
-        android:text="@string/indeterminate"
-        app:layout_constraintStart_toStartOf="@+id/centerLine"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/lblTimeToFullCharge" />
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/current" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/current"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+                <LinearLayout style="@style/Row">
+                    <TextView
+                        style="@style/RowLabel"
+                        android:text="@string/voltage" />
+                    <TextView
+                        style="@style/RowValue"
+                        android:id="@+id/voltage"
+                        android:text="@string/indeterminate" />
+                </LinearLayout>
+            </LinearLayout>
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
+</LinearLayout>

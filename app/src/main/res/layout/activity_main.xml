@@ -50,7 +50,7 @@
                         android:layout_height="24dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ico_ac"
-                        android:tint="@color/primary"
+                        app:tint="@color/primary"
                         android:visibility="gone" />
 
                     <ImageView
@@ -60,7 +60,7 @@
                         android:layout_marginStart="2dp"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ico_bolt"
-                        android:tint="@color/primary"
+                        app:tint="@color/primary"
                         android:visibility="gone" />
 
                     <TextView
